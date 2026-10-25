@@ -3,10 +3,12 @@ import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import soundcloudRouter from './server/soundcloudRouter';
 import aiRouter from './server/aiRouter';
+import sunoRouter from './server/sunoRouter';
+import telemetryRouter from './server/telemetryRouter';
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   // Middleware
   app.use(express.json());
@@ -14,6 +16,8 @@ async function startServer() {
   // API Routes
   app.use('/api/audio', soundcloudRouter);
   app.use('/api/ai', aiRouter);
+  app.use('/api/suno', sunoRouter);
+  app.use('/api/telemetry', telemetryRouter);
 
   // Health check
   app.get('/api/health', (req, res) => {
