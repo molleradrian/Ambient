@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
+import {
+  Camera,
   MessageSquare, Terminal, Monitor, Film, Database, 
   Activity, Shield, Zap, Search, BookOpen, Layers,
   Dna, Cpu, AlertTriangle, RefreshCcw, ArrowRight, Send, CheckCircle2,
@@ -12,6 +13,9 @@ import {
   ArrowUp, Navigation, Compass, History
 } from 'lucide-react';
 import AiLibraryView from './components/AiLibraryView';
+import PhotosBridgeView from './components/PhotosBridgeView';
+import SpatialCanvasView from './components/gratial/SpatialCanvasView';
+import StemVisualizerView from './components/StemVisualizerView';
 import {
   SUNO_PROFILE,
   SUNO_PERSONAS,
@@ -124,7 +128,7 @@ const DEFAULT_VAULT_SEEDS = [
   }
 ];
 
-const VALID_TABS = ['vision', 'chat', 'ai_library', 'codex', 'nodes', 'aether', 'set_planner', 'drive'];
+const VALID_TABS = ['vision', 'chat', 'ai_library', 'codex', 'photos', 'stems', 'nodes', 'spatial', 'aether', 'set_planner', 'drive'];
 
 const getInitialTab = (): string => {
   if (typeof window !== 'undefined' && window.location.hash) {
@@ -576,16 +580,18 @@ export default function App() {
       // If user is currently typing in an input field, do not trigger single-key hotkeys
       if (isInput) return;
 
-      // 1 - 8: Instant tab switching
+      // 1 - 0: Instant tab switching
       const tabMap: Record<string, string> = {
         '1': 'chat',
         '2': 'vision',
         '3': 'ai_library',
         '4': 'codex',
-        '5': 'nodes',
-        '6': 'aether',
-        '7': 'set_planner',
-        '8': 'drive'
+        '5': 'photos',
+        '6': 'stems',
+        '7': 'spatial',
+        '8': 'aether',
+        '9': 'set_planner',
+        '0': 'drive'
       };
       if (tabMap[e.key]) {
         e.preventDefault();
@@ -725,6 +731,7 @@ export default function App() {
     // Force Google Account Chooser modal so user can pick their desired Google account
     provider.setCustomParameters({ prompt: 'select_account' });
     provider.addScope('https://www.googleapis.com/auth/drive');
+    provider.addScope('https://www.googleapis.com/auth/photoslibrary.readonly');
     try {
       const result = await signInWithPopup(auth, provider);
       const credential = GoogleAuthProvider.credentialFromResult(result);
@@ -778,6 +785,7 @@ export default function App() {
     provider.setCustomParameters({ prompt: 'select_account' });
     provider.addScope('https://www.googleapis.com/auth/drive');
     provider.addScope('https://www.googleapis.com/auth/drive.file');
+    provider.addScope('https://www.googleapis.com/auth/photoslibrary.readonly');
     try {
       setDriveStatusMessage("Opening Google Biometric & Drive Authorization...");
       const result = await signInWithPopup(auth, provider);
@@ -1383,7 +1391,7 @@ export default function App() {
         {/* CENTER SECTION */}
         <main className="flex-1 flex flex-col bg-[#05080a] relative overflow-hidden">
           
-          <div ref={mainScrollRef} className="flex-1 overflow-y-auto custom-scrollbar p-4 lg:p-8 scroll-smooth">
+          <div ref={mainScrollRef} className={`flex-1 ${activeTab === "spatial" || activeTab === "nodes" ? "overflow-hidden p-0 h-full flex flex-col" : "overflow-y-auto custom-scrollbar p-4 lg:p-8 scroll-smooth"}`}>
             {activeTab === 'vision' ? (
               <div className="max-w-5xl mx-auto space-y-6">
                  {/* CINEMATIC FEED WIDGET */}
@@ -1682,6 +1690,45 @@ export default function App() {
                             <p className="text-[7.5px] font-mono text-[#00D4FF] uppercase tracking-tighter">{t.playCount} PLAYS // ♥ {t.upvoteCount}</p>
                             <div className="flex items-center gap-2">
                               <span className="text-[7.5px] font-black text-slate-500 uppercase tracking-wide">{t.playlists[0] || 'Catalog'}</span>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  try {
+                                    const saved = localStorage.getItem('gratial_canvas_nodes');
+                                    const parsed = saved ? JSON.parse(saved) : [];
+                                    const newNode = {
+                                      id: `node_suno_${t.id}_${Date.now()}`,
+                                      x: (parsed[0]?.x || 0) + 480,
+                                      y: (parsed[0]?.y || 0) + (parsed.length * 90),
+                                      width: 400,
+                                      prompt: `Sonic Lattice: ${t.title}`,
+                                      text: `**${t.title}** (@${t.handle}) is mapped to the Spatial Matrix.\n\nBPM: **${t.bpm}** | Key: **${t.harmonicKey}** | Genre: ${t.tags}\nPlays: **${t.playCount}** | Upvotes: **${t.upvoteCount}**`,
+                                      prompts: ['Harmonic Frequency Modulation', 'Stem Matrix', 'Floor Synchronization'],
+                                      status: 'ready',
+                                      versionIndex: 0,
+                                      versions: [{
+                                        prompt: `Sonic Lattice: ${t.title}`,
+                                        text: `Operating at ${t.bpm} BPM in key ${t.harmonicKey}.`,
+                                        prompts: ['Harmonic Matrix']
+                                      }],
+                                      audioUrl: t.audioUrl,
+                                      harmonicKey: t.harmonicKey,
+                                      bpm: t.bpm,
+                                      entityType: 'suno_track',
+                                      category: 'ambient-nexus',
+                                      createdAt: Date.now()
+                                    };
+                                    localStorage.setItem('gratial_canvas_nodes', JSON.stringify([...parsed, newNode]));
+                                    setActiveTab('spatial');
+                                  } catch (err) {
+                                    console.error('Failed to project track to spatial canvas:', err);
+                                  }
+                                }}
+                                className="text-[7px] font-mono font-bold bg-[#00D4FF]/10 text-[#00D4FF] border border-[#00D4FF]/30 px-1.5 py-0.5 rounded hover:bg-[#00D4FF] hover:text-black uppercase tracking-wider"
+                                title="Project this track as a node on the Spatial Matrix"
+                              >
+                                + Matrix
+                              </button>
                               <a
                                 href={t.sunoUrl}
                                 target="_blank"
@@ -2320,6 +2367,49 @@ export default function App() {
                 clickableStyle={clickableStyle}
                 onAddTrackToPlanner={(track) => setPlannerTracks((prev) => [...prev, track])}
               />
+            ) : activeTab === 'photos' ? (
+              <PhotosBridgeView 
+                user={user}
+                driveToken={driveToken}
+                onConnectGoogle={handleConnectDrive}
+                onProjectToVision={(base64, meta) => {
+                  setVisionState(prev => ({
+                    ...prev,
+                    image: base64,
+                    district: meta.district || 'PHOTOS_RESERVOIR',
+                    loot_detected: meta.name
+                  }));
+                  setActiveTab('vision');
+                }}
+                onSaveToVault={(item) => {
+                  const newVaultItem = {
+                    id: `photo_${Date.now()}`,
+                    name: item.name,
+                    district: item.district,
+                    fragment: item.fragment,
+                    sync_integrity: 99.2,
+                    timestamp: Date.now()
+                  };
+                  setVaultItems(prev => [newVaultItem, ...prev]);
+                }}
+              />
+            ) : activeTab === 'stems' ? (
+              <StemVisualizerView 
+                currentTrack={SUNO_TRACKS.find(t => t.id === previewTrackId) || SUNO_TRACKS[0]}
+                allTracks={SUNO_TRACKS}
+                onSelectTrack={(trk) => {
+                  togglePreviewAudio(trk.id, trk.audioUrl);
+                }}
+                clickableStyle={clickableStyle}
+              />
+            ) : activeTab === 'spatial' || activeTab === 'nodes' ? (
+              <div className="w-full h-full relative overflow-hidden bg-[#FAF9F5]">
+                <SpatialCanvasView 
+                  plannerTracks={plannerTracks}
+                  vaultItems={vaultItems}
+                  audioActive={Boolean(previewTrackId)}
+                />
+              </div>
             ) : (
               <div className="h-full flex items-center justify-center opacity-20 flex-col space-y-4">
                  <LayoutGrid className="w-12 h-12" />
@@ -2579,10 +2669,12 @@ export default function App() {
                 { id: 'tab_vision', title: 'Open Aether Link (Cinematic Memory Stream)', category: 'Navigation', shortcut: '2', action: () => { setActiveTab('vision'); setIsCommandPaletteOpen(false); } },
                 { id: 'tab_ai_library', title: 'Open AI Studio Sonic Library (Audio Dossiers)', category: 'Navigation', shortcut: '3', action: () => { setActiveTab('ai_library'); setIsCommandPaletteOpen(false); } },
                 { id: 'tab_codex', title: 'Open Suno Codex & Lyrics Archive', category: 'Navigation', shortcut: '4', action: () => { setActiveTab('codex'); setIsCommandPaletteOpen(false); } },
-                { id: 'tab_nodes', title: 'Open Clusters & Nodes Matrix', category: 'Navigation', shortcut: '5', action: () => { setActiveTab('nodes'); setIsCommandPaletteOpen(false); } },
-                { id: 'tab_aether', title: 'Open Aether Telemetry & Frequencies', category: 'Navigation', shortcut: '6', action: () => { setActiveTab('aether'); setIsCommandPaletteOpen(false); } },
-                { id: 'tab_set_planner', title: 'Open DJ Set Planner (138->145 BPM)', category: 'Navigation', shortcut: '7', action: () => { setActiveTab('set_planner'); setIsCommandPaletteOpen(false); } },
-                { id: 'tab_drive', title: 'Open Google Drive Bridge & Persistence', category: 'Navigation', shortcut: '8', action: () => { setActiveTab('drive'); setIsCommandPaletteOpen(false); } },
+                { id: 'tab_photos', title: 'Open Festival Photos & VJ Projection', category: 'Navigation', shortcut: '5', action: () => { setActiveTab('photos'); setIsCommandPaletteOpen(false); } },
+                { id: 'tab_stems', title: 'Open Harmonic Engine & Stem Visualizer', category: 'Navigation', shortcut: '6', action: () => { setActiveTab('stems'); setIsCommandPaletteOpen(false); } },
+                { id: 'tab_spatial', title: 'Open Gratial Spatial Matrix Canvas', category: 'Navigation', shortcut: '7', action: () => { setActiveTab('spatial'); setIsCommandPaletteOpen(false); } },
+                { id: 'tab_aether', title: 'Open Aether Telemetry & Frequencies', category: 'Navigation', shortcut: '8', action: () => { setActiveTab('aether'); setIsCommandPaletteOpen(false); } },
+                { id: 'tab_set_planner', title: 'Open DJ Set Planner (138->145 BPM)', category: 'Navigation', shortcut: '9', action: () => { setActiveTab('set_planner'); setIsCommandPaletteOpen(false); } },
+                { id: 'tab_drive', title: 'Open Google Drive Bridge & Persistence', category: 'Navigation', shortcut: '0', action: () => { setActiveTab('drive'); setIsCommandPaletteOpen(false); } },
                 { id: 'act_extract', title: 'Extract Genetic Memory Fragment', category: 'Actions', shortcut: 'E', action: () => { handleExtraction(); setIsCommandPaletteOpen(false); } },
                 { id: 'act_export_vault', title: 'Export Local Vault JSON', category: 'Actions', shortcut: 'V', action: () => { 
                     const blob = new Blob([JSON.stringify({ appId, type: 'vault_backup', timestamp: Date.now(), items: vaultItems }, null, 2)], { type: 'application/json' });
@@ -2712,10 +2804,12 @@ export default function App() {
             { id: 'vision', icon: Monitor, label: 'Aether Link', num: '2' },
             { id: 'ai_library', icon: Brain, label: 'AI Library', num: '3' },
             { id: 'codex', icon: BookOpen, label: 'Codex', num: '4' },
-            { id: 'nodes', icon: Layers, label: 'Clusters', num: '5' },
-            { id: 'aether', icon: Wifi, label: 'Aether', num: '6' },
-            { id: 'set_planner', icon: Disc, label: 'Planner', num: '7' },
-            { id: 'drive', icon: HardDrive, label: 'Drive Bridge', num: '8' }
+            { id: 'photos', icon: Camera, label: 'Photos', num: '5' },
+            { id: 'stems', icon: Activity, label: 'Stems / Key', num: '6' },
+            { id: 'spatial', icon: Layers, label: 'Spatial Matrix', num: '7' },
+            { id: 'aether', icon: Wifi, label: 'Aether', num: '8' },
+            { id: 'set_planner', icon: Disc, label: 'Planner', num: '9' },
+            { id: 'drive', icon: HardDrive, label: 'Drive Bridge', num: '0' }
           ].map(t => (
             <button 
               key={t.id} 

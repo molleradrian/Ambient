@@ -25,6 +25,20 @@ export const startGalactusLoop = async () => {
     galactusDirective: state.nextAction
   });
 
+  // Step 3: Emit Emergent Telemetry Pulse to Spatial Matrix & Backend
+  try {
+    fetch('/api/telemetry/pulse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'galactus_cycle_pulse',
+        magnitude: 85,
+        telemetryData: 'GALACTUS_ORCHESTRATION // Cycle: ' + state.cycleId,
+        source: 'Galactus Multi-Vessel Loop'
+      })
+    }).catch(() => {});
+  } catch {}
+
   // Schedule next cycle
   setTimeout(startGalactusLoop, 1000 * 60 * 30); // Every 30 minutes (adjustable)
 };
