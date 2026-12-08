@@ -777,7 +777,7 @@ export default function SpatialCanvasView({
   return (
     <div 
       id="spatial-canvas-container"
-      className="relative w-screen h-screen overflow-hidden dot-grid canvas-bg select-none"
+      className="relative w-full h-dvh overflow-hidden dot-grid canvas-bg select-none"
       ref={containerRef}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}

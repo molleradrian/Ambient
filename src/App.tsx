@@ -1127,7 +1127,7 @@ export default function App() {
 
   if (!user) {
     return (
-      <div className={`flex flex-col items-center justify-center h-screen bg-[#020406] text-[#A0D4FF] font-sans transition-all duration-75 ${isGlitching ? 'skew-x-1 opacity-80' : ''}`}>
+      <div className={`flex flex-col items-center justify-center h-dvh bg-[#020406] text-[#A0D4FF] font-sans transition-all duration-75 ${isGlitching ? 'skew-x-1 opacity-80' : ''}`}>
         <div className="fixed top-0 left-0 w-full h-[1px] bg-[#00D4FF]/30 shadow-[0_0_15px_#00D4FF] z-[201] animate-[scan_8s_linear_infinite]" />
         
         <div className="max-w-md w-full p-8 border border-[#00D4FF]/20 bg-black/40 backdrop-blur-xl space-y-8 text-center relative overflow-hidden group">
@@ -1178,7 +1178,7 @@ export default function App() {
   }
 
   return (
-    <div className={`flex flex-col h-screen bg-[#020406] text-[#A0D4FF] font-sans overflow-hidden transition-all duration-75 ${isGlitching ? 'skew-x-1 opacity-80' : ''}`}>
+    <div className={`flex flex-col h-dvh bg-[#020406] text-[#A0D4FF] font-sans overflow-hidden transition-all duration-75 ${isGlitching ? 'skew-x-1 opacity-80' : ''}`}>
       
       {/* HUD SCANLINES */}
       <div className="fixed top-0 left-0 w-full h-full pointer-events-none z-[200] border-[16px] border-[#00D4FF]/5" />
@@ -1820,7 +1820,7 @@ export default function App() {
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
                   {/* VISUALIZER CANVAS */}
                   <div className="lg:col-span-3 aspect-video bg-black rounded-sm border border-white/5 relative overflow-hidden group">
-                    <canvas ref={canvasRef} className="w-full h-full" />
+                    <canvas ref={canvasRef} role="img" aria-label="Audio spectrum visualization" className="w-full h-full" />
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)] pointer-events-none" />
                     
                     {/* HUD Overlay */}

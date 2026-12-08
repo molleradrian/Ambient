@@ -229,7 +229,7 @@ export const StemVisualizerView: React.FC<StemEngineProps> = ({
           </div>
 
           <div className="w-full h-48 rounded bg-black relative overflow-hidden border border-white/5">
-            <canvas ref={canvasRef} width={640} height={192} className="w-full h-full block" />
+            <canvas ref={canvasRef} width={640} height={192} role="img" aria-label="Audio stem waveform visualization" className="w-full h-full block" />
           </div>
 
           {/* Player controls */}
